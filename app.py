@@ -1,5 +1,4 @@
-streamlit
-google-generativeai
+
 
 import streamlit as st
 st.set_page_config(page_title="A Talent Ai", page_icon="✨")
