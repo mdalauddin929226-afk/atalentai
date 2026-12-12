@@ -1,6 +1,8 @@
 import streamlit as st
 import requests
 import base64
+from gtts import gTTS
+import io
 st.set_page_config(page_title="A Talent Ai", page_icon="✨")
 st.title("✨ A Talent Ai - বাংলা AI")
 st.write("আসসালামু আলাইকুম আপু! লিখে, ছবি দিয়ে, বা ভয়েসে প্রশ্ন করেন।")
@@ -45,16 +47,24 @@ if st.button("উত্তর চাই"):
                     ans = c3["text"]
                     st.success(ans)
                     if voice:
-                        ek = st.secrets["ELEVENLABS_API_KEY"].strip()
-                        v_url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
-                        headers = {"xi-api-key": ek, "Content-Type": "application/json"}
-                        v_data = {"text": ans, "model_id": "eleven_multilingual_v2"}
-                        vr = requests.post(v_url, json=v_data, headers=headers, timeout=60)
-                        if vr.status_code == 200:
-                            st.audio(vr.content, format="audio/mp3")
-                            st.info("আপু, উপরে Play তে চাপ দিলেই কথা বলবে।")
-                        else:
-                            st.warning("ভয়েস আসে নাই আপু")
+                        try:
+                            ek = st.secrets["ELEVENLABS_API_KEY"].strip()
+                            v_url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
+                            headers = {"xi-api-key": ek, "Content-Type": "application/json"}
+                            v_data = {"text": ans, "model_id": "eleven_multilingual_v2"}
+                            vr = requests.post(v_url, json=v_data, headers=headers, timeout=60)
+                            if vr.status_code == 200:
+                                st.audio(vr.content, format="audio/mp3")
+                                st.info("আপু, উপরে Play তে চাপ দিলেই কথা বলবে।")
+                            else:
+                                st.warning("ElevenLabs হচ্ছে না, Google ভয়েস দিয়ে দিচ্ছি আপু...")
+                                raise Exception("eleven fail")
+                        except:
+                            tts = gTTS(text=ans, lang="bn")
+                            buf = io.BytesIO()
+                            tts.write_to_fp(buf)
+                            st.audio(buf.getvalue(), format="audio/mp3")
+                            st.info("আপু, উপরে Play তে চাপ দিলেই Google ভয়েসে কথা বলবে।")
                 else:
                     st.error("Google থেকে উত্তর আসে নাই, আবার চেষ্টা করেন আপু।")
             except Exception as e:
