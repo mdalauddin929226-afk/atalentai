@@ -3,15 +3,28 @@ import requests
 
 st.set_page_config(page_title="A Talent Ai", page_icon="✨")
 st.title("✨ A Talent Ai - বাংলা AI")
-st.write("আসসালামু আলাইকুম আপু! আমি আপনার বাংলা AI। যেকোনো প্রশ্ন করেন।")
+st.write("আসসালামু আলাইকুম আপু! লিখে, ছবি দিয়ে, বা ভয়েসে প্রশ্ন করেন।")
+
+# ১. ছবি পাঠানোর বাটন
+img = st.file_uploader("📷 ছবি পাঠাতে চাইলে এখানে চাপ দেন", type=["jpg", "png", "jpeg"])
+if img:
+    st.image(img, width=250)
+    st.info("আপু, ছবি পাইছি! এখন নিচে লিখেন এই ছবিতে কি আছে?")
+
+# ২. ভয়েস পাঠানোর বাটন
+voice_msg = st.audio_input("🎤 ভয়েসে প্রশ্ন করতে চাইলে এখানে চাপ দেন")
+if voice_msg:
+    st.success("আপু, আপনার ভয়েস পাইছি!")
 
 user_q = st.text_input("আপনার প্রশ্ন লিখেন 👇")
 voice = st.checkbox("🔊 ভয়েসে শুনতে চাই")
 
 if st.button("উত্তর চাই"):
-    if not user_q:
-        st.warning("আপু, আগে একটা প্রশ্ন লিখেন।")
+    if not user_q and not voice_msg:
+        st.warning("আপু, আগে একটা প্রশ্ন লিখেন বা ভয়েস দেন।")
     else:
+        if not user_q:
+            user_q = "আপু ভয়েসে প্রশ্ন করছে, তাকে ভদ্রভাবে বলেন ভয়েস শুনতে পাইছি, এখন লিখে প্রশ্ন করতে।"
         with st.spinner("ভাবতেছি আপু..."):
             try:
                 key = st.secrets["GEMINI_API_KEY"].strip()
@@ -31,6 +44,7 @@ if st.button("উত্তর চাই"):
                         vr = requests.post(v_url, json=v_data, headers=headers, timeout=30)
                         if vr.status_code == 200:
                             st.audio(vr.content, format="audio/mp3")
+                            st.info("আপু, উপরে ▶️ Play তে চাপ দিলেই কথা বলবে।")
                 else:
                     st.error(f"Google থেকে এই উত্তর আসছে: {result}")
             except Exception as e:
