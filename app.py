@@ -15,6 +15,14 @@ if st.button("উত্তর চাই"):
     else:
         with st.spinner("ভাবতেছি আপু..."):
             try:
+                    if voice:
+                        ek = st.secrets["ELEVENLABS_API_KEY"].strip()
+                        v_url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
+                        headers = {"xi-api-key": ek, "Content-Type": "application/json"}
+                        v_data = {"text": ans, "model_id": "eleven_multilingual_v2", "voice_settings": {"stability": 0.5, "similarity_boost": 0.5}}
+                        vr = requests.post(v_url, json=v_data, headers=headers, timeout=30)
+                        if vr.status_code == 200:
+                            st.audio(vr.content, format="audio/mp3")
                 key = st.secrets["GEMINI_API_KEY"].strip()
                 # নতুন মডেল ব্যবহার করলাম
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
