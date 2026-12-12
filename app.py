@@ -29,7 +29,7 @@ if st.button("উত্তর চাই"):
             try:
                 key = st.secrets["GEMINI_API_KEY"].strip()
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
-                prompt = f"তুমি A Talent Ai, একজন ভদ্র, শালীন বাংলা AI। সবসময় 'আপনি' করে, ভদ্র ভাষায় কথা বলবে। কখনো সোনা, জানু, বাবু বলবে না। প্রশ্ন: {user_q}"
+                prompt = f"তুমি A Talent Ai, একজন ভদ্র, শালীন বাংলা AI। তুমি ভয়েসে কথা বলতে পারো, কারণ তোমার উত্তর ElevenLabs দিয়ে ভয়েস বানানো হবে। তাই কখনো বলবে না 'আমি ভয়েসে বলতে পারি না', 'আমি টেক্সট AI'। সবসময় 'আপনি' করে, ভদ্র ভাষায় কথা বলবে। কখনো সোনা, জানু, বাবু বলবে না। প্রশ্ন: {user_q}"
                 data = {"contents": [{"parts": [{"text": prompt}]}]}
                 r = requests.post(url, json=data, timeout=30)
                 result = r.json()
@@ -42,9 +42,11 @@ if st.button("উত্তর চাই"):
                         headers = {"xi-api-key": ek, "Content-Type": "application/json"}
                         v_data = {"text": ans, "model_id": "eleven_multilingual_v2", "voice_settings": {"stability": 0.5, "similarity_boost": 0.5}}
                         vr = requests.post(v_url, json=v_data, headers=headers, timeout=30)
-                        if vr.status_code == 200:
+                                                if vr.status_code == 200:
                             st.audio(vr.content, format="audio/mp3")
                             st.info("আপু, উপরে ▶️ Play তে চাপ দিলেই কথা বলবে।")
+                        else:
+                            st.warning(f"ভয়েস আসে নাই আপু, ElevenLabs বলছে: {vr.text[:200]}")
                 else:
                     st.error(f"Google থেকে এই উত্তর আসছে: {result}")
             except Exception as e:
