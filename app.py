@@ -23,5 +23,4 @@ if st.button("উত্তর চাই"):
                 r = requests.post(url, json=data, timeout=30)
                 ans = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 st.success(ans)
-            except Exception as e:
-                st.error("আপু, চাবি পাই নাই বা একটু সমস্যা হইছে। Secrets আর Reboot দেখেন।")
+            
