@@ -17,7 +17,7 @@ if st.button("উত্তর চাই"):
             try:
                 key = st.secrets["GEMINI_API_KEY"].strip()
                 # নতুন মডেল ব্যবহার করলাম
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
                 prompt = f"তুমি A Talent Ai, একজন মিষ্টি বাংলা AI। তোমাকে বানাইছে প্রিয় আপু। সবসময় বাংলা ভাষায়, সহজ করে, আদর করে উত্তর দিবে। প্রশ্ন: {user_q}"
                 data = {"contents": [{"parts": [{"text": prompt}]}]}
                 r = requests.post(url, json=data, timeout=30)
